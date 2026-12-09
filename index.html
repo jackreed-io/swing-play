@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1f5a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Swing</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1f5a3a;color:#fff;font:16px system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;outline:none;background:#1f5a3a}
+#cover{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#f3e9a8,#6fb565 45%,#17462f);transition:opacity .4s;text-align:center}
+#cover h1{margin:0 0 6px;font:900 72px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 3px 0 rgba(20,40,90,.35)}
+#cover p{margin:0 0 26px;color:#eef5ff;font-size:15px;text-shadow:0 1px 2px rgba(20,40,90,.4)}
+#bar{width:min(60vw,260px);height:10px;border-radius:6px;background:rgba(20,40,90,.25);overflow:hidden;margin:0 auto}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff6b5b,#ffd24a);transition:width .2s}
+#msg{margin-top:14px;font-size:13px;color:#eaffea;min-height:18px;padding:0 20px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1" aria-label="Swing"></canvas>
+<div id="cover"><div><h1>SWING</h1><p>One thumb. Hold on, let go. Upright or sideways.</p><div id="bar"><div id="fill"></div></div><div id="msg">Loading…</div></div></div>
+<script src="Build/24d2cfd47267d79256b346ecff9781ab.loader.js"></script>
+<script>
+const canvas=document.getElementById('game'),cover=document.getElementById('cover'),fill=document.getElementById('fill'),msg=document.getElementById('msg');
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+createUnityInstance(canvas,{
+  dataUrl:'Build/919ff1855288855c09cc1d093fb46103.data.unityweb',frameworkUrl:'Build/16a381d13e2f4e5cf82597a5a4fd5bbc.framework.js.unityweb',
+  codeUrl:'Build/4174104901aef117b8b13d45a7d7dc53.wasm.unityweb',
+  streamingAssetsUrl:'StreamingAssets',companyName:"Jack Reed",productName:"Swing",productVersion:"0.1.0",
+  devicePixelRatio:Math.min(window.devicePixelRatio||1,mobile?1.5:2),matchWebGLToCanvasSize:true
+},p=>{fill.style.width=Math.round(p*100)+'%';}).then(()=>{cover.style.opacity=0;setTimeout(()=>cover.remove(),450);canvas.focus();})
+.catch(e=>{msg.textContent='The game could not start.\n'+e;});
+</script>
+<!-- Playtest feedback: the game calls window.swingFeedback(json) with what was happening; this box takes the player's note. -->
+<style>
+#fb{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,24,52,.66);z-index:50;padding:16px}
+#fb .card{width:min(92vw,420px);background:#f5f9ff;border-radius:18px;padding:18px;color:#1c2b4a;font:15px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#fb h3{margin:0 0 6px;font-size:20px}#fb p{margin:0 0 10px;color:#4a5a78;font-size:13px;line-height:1.4}
+#fb textarea,#fb input{width:100%;box-sizing:border-box;border-radius:10px;border:2px solid #c9d7ee;background:#fff;color:#1c2b4a;font:16px system-ui,sans-serif;padding:10px;margin:0 0 8px}
+#fb textarea{height:110px;resize:none}
+#fb .row{display:flex;gap:8px;margin-top:4px}#fb button{flex:1;border:0;border-radius:10px;padding:12px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
+#fb .send{background:#ff6b4a;color:#fff}#fb .copy{background:#3d6b9a;color:#fff}#fb .cancel{background:#d9e2f0;color:#1c2b4a}
+#fb .note{min-height:18px;font-size:13px;color:#c2410c;margin-top:8px;white-space:pre-wrap}
+</style>
+<div id="fb" role="dialog" aria-label="Send feedback"><div class="card">
+<h3>Noticed something weird?</h3>
+<p>Tell Jack what happened. Your note goes with a few details of the moment (version, distance, stretch, device) so it can be found and fixed.</p>
+<textarea id="fbText" placeholder="What happened? What did you expect?"></textarea>
+<input id="fbName" placeholder="Your name (optional)" maxlength="40">
+<div class="row"><button class="send" id="fbSend">Send</button><button class="copy" id="fbCopy">Copy</button><button class="cancel" id="fbCancel">Cancel</button></div>
+<div class="note" id="fbNote"></div>
+</div></div>
+<script>
+{
+  const box=document.getElementById('fb'),text=document.getElementById('fbText'),name=document.getElementById('fbName'),note=document.getElementById('fbNote');let ctx={};
+  try{name.value=localStorage.getItem('swing.fbname')||'';}catch(e){}
+  const close=()=>{box.style.display='none';const c=document.getElementById('game');if(c)c.focus();};
+  const full=()=>({text:text.value.trim(),name:name.value.trim(),ctx,ua:navigator.userAgent.slice(0,200),at:new Date().toISOString()});
+  window.swingFeedback=json=>{try{ctx=JSON.parse(json);}catch(e){ctx={};}note.textContent='';box.style.display='flex';setTimeout(()=>text.focus(),50);};
+  document.getElementById('fbCancel').onclick=close;
+  ['keydown','keyup','keypress'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));
+  ['touchstart','touchmove','touchend'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  document.getElementById('fbCopy').onclick=()=>{const f=full();const t='Swing feedback ('+(f.ctx.version||'')+')\n'+f.text+'\n['+(f.ctx.where||'')+', '+(f.ctx.dist||0)+' m, '+(f.ctx.zone||'')+', '+(f.ctx.on||f.ctx.mode||'')+', '+(f.ctx.screen||'')+']';
+    try{navigator.clipboard.writeText(t).then(()=>{note.textContent='Copied. Paste it in a message to Jack.';},()=>{note.textContent='Could not copy here.';});}catch(e){note.textContent='Could not copy here.';}};
+  document.getElementById('fbSend').onclick=async()=>{
+    const f=full();if(!f.text){note.textContent='Write a few words first.';return;}
+    try{localStorage.setItem('swing.fbname',f.name);}catch(e){}
+    note.textContent='Sending…';
+    try{
+      const db=window.claude&&window.claude.use?await window.claude.use('db'):null,user=window.claude&&window.claude.use?await window.claude.use('user'):null,id=user?await user.id():null;
+      if(!db||!id)throw new Error('none');
+      const ref=db.doc('feedback/'+id),snap=await ref.get(),old=snap.exists?(snap.data().notes||[]):[];
+      await ref.set({name:f.name,notes:old.concat([f]).slice(-200)});
+      text.value='';note.textContent='Sent. Thank you!';setTimeout(close,900);
+    }catch(e){note.textContent='Could not send from here. Tap Copy and text it to Jack instead.';}
+  };
+}
+</script>
+</body>
+</html>
