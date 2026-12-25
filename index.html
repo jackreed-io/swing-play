@@ -36,8 +36,8 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 for(const w of [window,document]){const add=w.addEventListener.bind(w);w.addEventListener=(t,f,o)=>add(t,/^key/.test(t)&&typeof f==='function'?function(e){if(!typing(e))return f.call(this,e);}:f,o);}}
 const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 createUnityInstance(canvas,{
-  dataUrl:'Build/064781f0c74698de5ad3324129d2cc96.data.unityweb',frameworkUrl:'Build/f90cb63112225584699a81f46c26b59f.framework.js.unityweb',
-  codeUrl:'Build/f07b1ca7451811f2aad59030c324d035.wasm.unityweb',
+  dataUrl:'Build/1502fb6e319bfa185bcc094c85084b7c.data.unityweb',frameworkUrl:'Build/12695db15c88a7959292bc10718c4a4e.framework.js.unityweb',
+  codeUrl:'Build/457ac8fcbb899572f8d7a84c00b5b540.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"Jack Reed",productName:"Swingy Monkey",productVersion:"0.1.0",
   devicePixelRatio:Math.min(window.devicePixelRatio||1,mobile?1.5:2),matchWebGLToCanvasSize:true
 },p=>{fill.style.width=Math.round(p*100)+'%';}).then(()=>{cover.style.opacity=0;setTimeout(()=>cover.remove(),450);canvas.focus();})
